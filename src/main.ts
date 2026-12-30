@@ -17,9 +17,8 @@ mkdirSync(dirname(db), { recursive: true });
 const tables = new Tables(new Store(db));
 startServer(tables, port, token);
 if (token) {
-  await startBot(tables, token, process.env.TELEGRAM_API_ROOT, url ? () => url : null);
-  console.log(url ? `The bot opens the game at ${url}`
-    : 'PUBLIC_URL is not set, so the bot\'s buttons work only if @BotFather has a Main Mini App for this bot. Set PUBLIC_URL to the https address of the game.');
+  await startBot(tables, token, process.env.TELEGRAM_API_ROOT, () => url);
+  console.log(`The bot opens the game at ${url}`);
   console.log(`Bank is running on port ${port}.`);
 } else {
   const g = tables.activeInChat(0) ?? tables.create(0, 1);

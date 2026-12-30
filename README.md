@@ -34,7 +34,7 @@ Open the printed links in separate tabs, one per player. In this mode anyone can
 ## Connect it to Telegram
 
 1. In @BotFather, send `/newbot` and keep the token private.
-2. Run the server somewhere always on, with an HTTPS address and a disk that survives restarts. Set `BOT_TOKEN`, `PUBLIC_URL` (the HTTPS address, such as `https://game.example.com`), `NODE_ENV=production`, and optionally `PORT` and `DB_PATH`. A Dockerfile is included; mount a disk at `/data`. Run one copy only.
+2. Run the server somewhere always on, with an HTTPS address and a disk that survives restarts. Set `BOT_TOKEN`, `NODE_ENV=production`, and optionally `PORT` and `DB_PATH`. The bot opens the game at the address in `src/public-url.ts`; to use another one, change it there or set `PUBLIC_URL`. A Dockerfile is included; mount a disk at `/data`. Run one copy only.
 3. Send the bot `/newgame`, in private or in a group.
 
 The bot can run in one place at a time: stop `npm run party` on the laptop while the hosted game runs.

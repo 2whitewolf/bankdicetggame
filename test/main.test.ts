@@ -6,17 +6,20 @@ import { mkdtempSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { publicUrl } from '../src/public-url.ts';
+import { HOSTED_URL, publicUrl } from '../src/public-url.ts';
 
 test('hosted: the address is read from the settings and cleaned up', () => {
   assert.equal(publicUrl({ PUBLIC_URL: 'https://game.example.com/' }), 'https://game.example.com');
   assert.equal(publicUrl({ PUBLIC_URL: ' game.example.com ' }), 'https://game.example.com');
-  assert.equal(publicUrl({ RENDER_EXTERNAL_URL: 'https://bank.onrender.com' }), 'https://bank.onrender.com');
-  assert.equal(publicUrl({ PUBLIC_URL: '' }), null);
+  assert.equal(publicUrl({ PUBLIC_URL: '' }), HOSTED_URL);
+  assert.equal(publicUrl({}), 'https://bodea.pray-together.org');
   assert.throws(() => publicUrl({ PUBLIC_URL: 'http://game.example.com' }), /https/);
 });
 
-test('hosted: the bot\'s button opens the game at PUBLIC_URL', { timeout: 15000 }, async () => {
+for (const [name, set, want] of [
+  ['PUBLIC_URL', 'https://game.example.com', 'https://game.example.com'],
+  ['the address in the code', '', HOSTED_URL],
+] as const) test(`hosted: the bot's button opens the game at ${name}`, { timeout: 15000 }, async () => {
   const sent: any[] = [];
   let asked = false;
   const api = createServer((req, res) => {
@@ -38,9 +41,11 @@ test('hosted: the bot\'s button opens the game at PUBLIC_URL', { timeout: 15000 
   });
   await new Promise<void>((r) => api.listen(0, r));
   const child = spawn(process.execPath, [resolve('src/main.ts')], { stdio: 'ignore', cwd: mkdtempSync(join(tmpdir(), 'bank-')), env: { ...process.env,
-    BOT_TOKEN: '9:x', NODE_ENV: 'production', PORT: '3462', DB_PATH: 'bank.db', PUBLIC_URL: 'https://game.example.com', TELEGRAM_API_ROOT: `http://127.0.0.1:${(api.address() as AddressInfo).port}` } });
+    BOT_TOKEN: '9:x', NODE_ENV: 'production', PORT: '3462', DB_PATH: 'bank.db', PUBLIC_URL: set, TELEGRAM_API_ROOT: `http://127.0.0.1:${(api.address() as AddressInfo).port}` } });
   try {
     while (!sent.length) { assert.equal(child.exitCode, null); await new Promise((r) => setTimeout(r, 20)); }
-    assert.match(sent[0].reply_markup.inline_keyboard[0][0].web_app.url, /^https:\/\/game\.example\.com\/\?game=[\w-]+$/);
+    const link = new URL(sent[0].reply_markup.inline_keyboard[0][0].web_app.url);
+    assert.equal(link.origin, want);
+    assert.match(link.search, /^\?game=[\w-]+$/);
   } finally { child.kill('SIGKILL'); api.closeAllConnections(); api.close(); }
 });
