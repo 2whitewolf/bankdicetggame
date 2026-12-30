@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Банк</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body class="photo">
+<main id="app">
+  <header><span id="round"></span><span id="phase"></span></header>
+  <section id="table" aria-live="polite">
+    <div id="potLabel">В банке</div>
+    <div id="pot">0</div>
+    <div id="dice"><div class="die"></div><div class="die"></div></div>
+    <div id="note"></div>
+  </section>
+  <section id="turn"><div id="turnName"></div><div id="turnNext"></div><div id="timer"><i></i></div></section>
+  <section id="setup" hidden></section>
+  <section id="people"><div id="peopleHead"><h2></h2><button id="manage" class="link" hidden></button></div><ol id="list"></ol></section>
+</main>
+<footer><button id="bank"></button><button id="roll"></button></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>
